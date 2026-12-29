@@ -1,16 +1,28 @@
 import express from 'express';
+import fs from 'fs';
 import http from 'http';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import cors from 'cors';
 import { Server } from 'socket.io';
 import { RoomManager } from './roomManager';
 
 const PORT = Number(process.env.PORT ?? 3001);
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const clientDistPath = path.resolve(__dirname, '../../client/dist');
 
 const app = express();
 app.use(cors());
+
 app.get('/health', (_req, res) => {
   res.json({ ok: true, game: 'Poeira & Chumbo — Edição Dados' });
 });
+
+// Em produção, serve o bundle estático do frontend React na mesma porta do Socket.IO
+if (fs.existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath));
+}
 
 const server = http.createServer(app);
 const io = new Server(server, {
@@ -78,6 +90,18 @@ io.on('connection', (socket) => {
   });
 });
 
-server.listen(PORT, () => {
-  console.log(`[Poeira & Chumbo] Servidor Socket.IO ouvindo na porta ${PORT}`);
+// Fallback SPA compatível com Express 5 para rotas do navegador
+if (fs.existsSync(clientDistPath)) {
+  const indexHtml = path.join(clientDistPath, 'index.html');
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' || req.path.startsWith('/socket.io')) {
+      next();
+      return;
+    }
+    res.sendFile(indexHtml);
+  });
+}
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`[Poeira & Chumbo] Servidor ouvindo na porta ${PORT}`);
 });

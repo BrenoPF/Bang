@@ -51,7 +51,9 @@ import { PromptModal } from './components/PromptModal';
 import { RulesModal } from './components/RulesModal';
 import { SidePanel } from './components/SidePanel';
 
-const SERVER_URL = import.meta.env.VITE_SERVER_URL ?? 'http://localhost:3001';
+const SERVER_URL =
+  import.meta.env.VITE_SERVER_URL ||
+  (import.meta.env.PROD ? window.location.origin : 'http://localhost:3001');
 const BOT_NAMES = [
   'Você',
   'Clara',

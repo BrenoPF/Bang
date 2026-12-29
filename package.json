@@ -1,0 +1,14 @@
+{
+  "name": "poeira-e-chumbo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Poeira & Chumbo — Jogo multiplayer online de dados e papéis secretos no Velho Oeste",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build": "npm --prefix client install --include=dev && npm --prefix client run build && npm --prefix server install",
+    "start": "npm --prefix server run start",
+    "typecheck": "npm --prefix server run typecheck"
+  }
+}
