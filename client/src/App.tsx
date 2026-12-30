@@ -601,6 +601,22 @@ export const App: React.FC = () => {
     sendResolution({ targetId: localPlayer.id });
   };
 
+  const handleSkipAction = () => {
+    if (!isMyResolution || !pending || pending.kind === 'bart_choice') return;
+    playCardSound();
+    sendResolution({ skip: true });
+  };
+
+  const skipLabel = (() => {
+    if (!pending || !isMyResolution || pending.kind === 'bart_choice') return null;
+    if (pending.kind === 'alvo1') return 'Não usar este Alvo (1)';
+    if (pending.kind === 'alvo2') return 'Não usar este Alvo (2)';
+    if (pending.kind === 'cerveja') return 'Não usar esta Cerveja';
+    if (pending.kind === 'sid_heal') return 'Pular cura do Dr. Sid';
+    if (pending.kind === 'kit_arrow') return 'Não descartar flecha';
+    return 'Não usar este dado';
+  })();
+
   const handleConfirmIntro = () => {
     playCardSound();
     if (mode === 'online') {
@@ -824,9 +840,11 @@ export const App: React.FC = () => {
         activeDieIndex={activeDieIndex}
         canSlabDouble={canSlabDouble}
         slabDoubleChecked={slabDouble}
+        skipLabel={skipLabel}
         vfx={vfx}
         activeShot={activeShot}
         recoil={recoil}
+        onSkipAction={handleSkipAction}
         onToggleSlabDouble={() => setSlabDouble((v) => !v)}
         onToggleKeepDie={handleToggleKeepDie}
         onRollDice={handleRollDice}

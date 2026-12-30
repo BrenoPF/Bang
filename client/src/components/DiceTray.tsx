@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, Clock, Dices, Flame, Lock } from 'lucide-react';
+import { Check, Clock, Dices, Flame, Lock, SkipForward } from 'lucide-react';
 import { DieFace, DieSlot } from '../../../shared/types';
 import { cryptoRandomFloat, cryptoRandomInt } from '../../../shared/engine/deck';
 import { scheduleSingleDieBounceAudio } from '../utils/soundFx';
@@ -18,6 +18,8 @@ interface DiceTrayProps {
   activeDieIndex: number | null;
   canSlabDouble: boolean;
   slabDoubleChecked: boolean;
+  skipLabel?: string | null;
+  onSkipAction?: () => void;
   onToggleSlabDouble: () => void;
   onToggleKeep: (dieIndex: number) => void;
   onRoll: () => void;
@@ -489,6 +491,8 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
   activeDieIndex,
   canSlabDouble,
   slabDoubleChecked,
+  skipLabel = null,
+  onSkipAction,
   onToggleSlabDouble,
   onToggleKeep,
   onRoll,
@@ -598,17 +602,31 @@ export const DiceTray: React.FC<DiceTrayProps> = ({
         </div>
       )}
 
-      {isMyTurn && canSlabDouble && (
-        <button
-          type="button"
-          className={`slab-double-btn ${slabDoubleChecked ? 'is-active' : ''}`}
-          onClick={onToggleSlabDouble}
-        >
-          <Flame size={15} />
-          {slabDoubleChecked
-            ? 'Ceifador Slab ATIVO: Gastando 1 Cerveja para causar 2 de Dano!'
-            : 'Usar 1 Cerveja para Dobrar este Tiro (2 de Dano)'}
-        </button>
+      {(canSlabDouble || skipLabel) && isMyTurn && (
+        <div className="dice-action-row">
+          {canSlabDouble && (
+            <button
+              type="button"
+              className={`slab-double-btn ${slabDoubleChecked ? 'is-active' : ''}`}
+              onClick={onToggleSlabDouble}
+            >
+              <Flame size={15} />
+              {slabDoubleChecked
+                ? 'Ceifador Slab ATIVO: Gastando 1 Cerveja para causar 2 de Dano!'
+                : 'Usar 1 Cerveja para Dobrar este Tiro (2 de Dano)'}
+            </button>
+          )}
+          {skipLabel && onSkipAction && (
+            <button
+              type="button"
+              className="felt-skip-btn"
+              onClick={onSkipAction}
+              title="Pular e não usar este dado nesta rodada"
+            >
+              <SkipForward size={15} /> {skipLabel}
+            </button>
+          )}
+        </div>
       )}
     </div>
   );

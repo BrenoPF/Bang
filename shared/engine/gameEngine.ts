@@ -221,8 +221,8 @@ function computeInternalDistance(
   const ring =
     state.turnStartAliveIds.length > 0
       ? state.players.filter(
-          (p) => state.turnStartAliveIds.includes(p.id) || p.isAlive
-        )
+        (p) => state.turnStartAliveIds.includes(p.id) || p.isAlive
+      )
       : getAlivePlayers(state);
   const fromIdx = ring.findIndex((p) => p.id === fromId);
   const toIdx = ring.findIndex((p) => p.id === toId);
@@ -1091,6 +1091,7 @@ export function resolvePendingAction(
     targetId?: string;
     useSlabDouble?: boolean;
     bartTakeArrow?: boolean;
+    skip?: boolean;
   }
 ): { ok: boolean; error?: string } {
   const pending = state.pendingResolution;
@@ -1099,6 +1100,31 @@ export function resolvePendingAction(
   }
   if (pending.actorId !== playerId) {
     return { ok: false, error: 'Aguarde o jogador responsável decidir.' };
+  }
+
+  // Opção de não querer usar o dado / habilidade atual
+  if (payload.skip && pending.kind !== 'bart_choice') {
+    const actor = getPlayer(state, playerId);
+    const kindLabels: Record<Exclude<PendingResolution['kind'], 'bart_choice'>, string> = {
+      sid_heal: 'cura do Dr. Sid',
+      alvo1: 'dado Alvo (1)',
+      alvo2: 'dado Alvo (2)',
+      cerveja: 'dado Cerveja',
+      kit_arrow: 'descarte de flecha (Caçador Carlson)',
+    };
+    addLog(
+      state,
+      `⏭ ${actor?.name ?? 'Jogador'} escolheu não usar o ${kindLabels[pending.kind]}.`,
+      'system'
+    );
+    state.pendingResolution = null;
+    if (pending.kind === 'sid_heal') {
+      state.phase = 'rolar';
+      setActionTimer(state, TURN_DURATION_MS);
+    } else {
+      advanceResolutionQueue(state);
+    }
+    return { ok: true };
   }
 
   if (pending.kind === 'sid_heal') {

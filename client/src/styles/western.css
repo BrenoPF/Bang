@@ -942,6 +942,29 @@ body,
   color: #ffe28a;
 }
 
+.felt-skip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, rgba(48, 30, 16, 0.96) 0%, rgba(26, 15, 7, 0.98) 100%);
+  color: #f4e6cb;
+  border: 1.5px solid rgba(207, 160, 73, 0.72);
+  font-family: var(--font-serif);
+  font-weight: 700;
+  font-size: 0.9rem;
+  cursor: pointer;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.8);
+  transition: filter 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+}
+
+.felt-skip-btn:hover {
+  filter: brightness(1.18);
+  border-color: #ffe28a;
+  transform: translateY(-1px);
+}
+
 /* =========================================================
    CARTAS DE FUNÇÃO (IDENTIDADE) — CORES DISTINTAS E BRASÃO NÍTIDO
    ========================================================= */
