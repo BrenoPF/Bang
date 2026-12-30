@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="badgeBg" cx="35%" cy="30%" r="72%">
+      <stop offset="0%" stop-color="#4a2812" />
+      <stop offset="70%" stop-color="#211006" />
+      <stop offset="100%" stop-color="#0f0703" />
+    </radialGradient>
+    <linearGradient id="goldStar" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#fff4b8" />
+      <stop offset="45%" stop-color="#e8b035" />
+      <stop offset="100%" stop-color="#8c5808" />
+    </linearGradient>
+    <linearGradient id="brassRim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe89e" />
+      <stop offset="50%" stop-color="#c9922c" />
+      <stop offset="100%" stop-color="#6b460a" />
+    </linearGradient>
+  </defs>
+
+  <!-- Escudo circular de couro e latão -->
+  <circle cx="32" cy="32" r="30" fill="url(#badgeBg)" stroke="url(#brassRim)" stroke-width="3.2" />
+  <circle cx="32" cy="32" r="24.5" fill="none" stroke="rgba(255, 226, 150, 0.35)" stroke-width="1" stroke-dasharray="2.5 2.5" />
+
+  <!-- Estrela de Xerife de 6 pontas lapidada -->
+  <polygon
+    points="32,10 37.5,22.5 51,21 41.5,32 51,43 37.5,41.5 32,54 26.5,41.5 13,43 22.5,32 13,21 26.5,22.5"
+    fill="url(#goldStar)"
+    stroke="#2b1603"
+    stroke-width="1.6"
+    stroke-linejoin="round"
+  />
+
+  <!-- Esferas nas pontas da estrela -->
+  <circle cx="32" cy="9.5" r="2.2" fill="url(#goldStar)" stroke="#2b1603" stroke-width="1" />
+  <circle cx="51.5" cy="20.7" r="2.2" fill="url(#goldStar)" stroke="#2b1603" stroke-width="1" />
+  <circle cx="51.5" cy="43.3" r="2.2" fill="url(#goldStar)" stroke="#2b1603" stroke-width="1" />
+  <circle cx="32" cy="54.5" r="2.2" fill="url(#goldStar)" stroke="#2b1603" stroke-width="1" />
+  <circle cx="12.5" cy="43.3" r="2.2" fill="url(#goldStar)" stroke="#2b1603" stroke-width="1" />
+  <circle cx="12.5" cy="20.7" r="2.2" fill="url(#goldStar)" stroke="#2b1603" stroke-width="1" />
+
+  <!-- Miolo central em cobre/chumbo -->
+  <circle cx="32" cy="32" r="7.5" fill="#2b1606" stroke="#fff0b3" stroke-width="1.2" />
+  <circle cx="32" cy="32" r="3.4" fill="#d97236" />
+</svg>
