@@ -49,7 +49,7 @@ body,
   justify-content: space-between;
   background:
     radial-gradient(circle at 50% 42%, rgba(255, 200, 118, 0.08) 0%, rgba(8, 4, 2, 0.54) 92%),
-    url('/art/table-bg.jpg') center center / cover no-repeat,
+    url('../assets/table-bg.jpg') center center / cover no-repeat,
     #170d06;
   overflow: hidden;
 }
@@ -3572,7 +3572,7 @@ body,
   padding: 20px;
   background:
     radial-gradient(circle at center, rgba(18, 10, 5, 0.42) 0%, rgba(10, 5, 2, 0.84) 100%),
-    url('/art/table-bg.jpg') center center / cover no-repeat,
+    url('../assets/table-bg.jpg') center center / cover no-repeat,
     #140b06;
 }
 
