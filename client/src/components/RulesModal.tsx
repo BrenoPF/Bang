@@ -49,22 +49,25 @@ export const RulesModal: React.FC<RulesModalProps> = ({ open, onClose }) => {
           </section>
 
           <section className="rules-box">
-            <h3>3. Identidades e Vitória (4 a 8 Jogadores)</h3>
+            <h3>3. Funções Secretas e Objetivos</h3>
             <ul>
-              <li><strong>⭐ Xerife (revelado, +2 balas e começa):</strong> vence com os Assistentes se todos os Fora da Lei e Renegados morrerem.</li>
-              <li><strong>🛡 Assistente:</strong> ajuda e protege o Xerife.</li>
-              <li><strong>💀 Fora da Lei:</strong> vencem como equipe se o Xerife for eliminado (a menos que um Renegado seja o único sobrevivente).</li>
-              <li><strong>🐍 Renegado:</strong> deve ser o <strong>único sobrevivente</strong> no jogo (em 8 jogadores, cada Renegado joga sozinho).</li>
+              <li><strong>Apenas o Xerife revela sua carta</strong> (+2 balas de vida adicionais e joga o primeiro turno). Todos os outros jogadores mantêm sua função <strong>em segredo</strong> até serem eliminados!</li>
+              <li><strong>Xerife:</strong> vence com os Assistentes eliminando todos os Fora da Lei e Renegados.</li>
+              <li><strong>Assistente:</strong> ajuda e protege o Xerife (vence junto com ele).</li>
+              <li><strong>Fora da Lei:</strong> vencem em equipe se o Xerife for eliminado (exceto se um Renegado for o único sobrevivente).</li>
+              <li><strong>Renegado:</strong> joga sozinho e vence apenas se for o <strong>último sobrevivente</strong> vivo na mesa.</li>
             </ul>
           </section>
 
           <section className="rules-box">
-            <h3>4. Regras Especiais para 3 Jogadores</h3>
+            <h3>4. Distribuição de Funções (Sempre com Xerife)</h3>
             <ul>
-              <li>1 <strong>Assistente</strong> (começa), 1 <strong>Renegado</strong> e 1 <strong>Fora da Lei</strong> — todos com <strong>identidade aberta</strong>!</li>
-              <li><strong>Assistente</strong> deve eliminar o Renegado; <strong>Renegado</strong> deve eliminar o Fora da Lei; <strong>Fora da Lei</strong> deve eliminar o Assistente.</li>
-              <li>Você vence na hora se <strong>causar pessoalmente</strong> a perda da última vida do seu alvo!</li>
-              <li>Se o seu alvo morrer por outra pessoa, flechas ou dinamite, os 2 restantes lutam para ser o <strong>único sobrevivente</strong>.</li>
+              <li><strong>3 jogadores:</strong> 1 Xerife, 1 Renegado, 1 Fora da Lei.</li>
+              <li><strong>4 jogadores:</strong> 1 Xerife, 1 Renegado, 2 Fora da Lei.</li>
+              <li><strong>5 jogadores:</strong> 1 Xerife, 1 Renegado, 2 Fora da Lei, 1 Assistente.</li>
+              <li><strong>6 jogadores:</strong> 1 Xerife, 1 Renegado, 3 Fora da Lei, 1 Assistente.</li>
+              <li><strong>7 jogadores:</strong> 1 Xerife, 1 Renegado, 3 Fora da Lei, 2 Assistentes.</li>
+              <li><strong>8 jogadores:</strong> 1 Xerife, 2 Renegados (cada um por si), 3 Fora da Lei, 2 Assistentes.</li>
             </ul>
           </section>
         </div>

@@ -27,18 +27,10 @@ interface PromptModalProps {
   arrowPile: number;
   turnSecondsLeft?: number;
   isAwaitingMyIntro?: boolean;
-  isThreePlayerMode?: boolean;
   onConfirmIntro: () => void;
   onBartChoice: (takeArrow: boolean) => void;
   onRestart: () => void;
 }
-
-const THREE_PLAYER_GOAL: Record<Role, string> = {
-  assistente: 'Modo 3 Jogadores: Elimine pessoalmente o Renegado!',
-  renegado: 'Modo 3 Jogadores: Elimine pessoalmente o Fora da Lei!',
-  fora_da_lei: 'Modo 3 Jogadores: Elimine pessoalmente o Assistente!',
-  xerife: 'Elimine todos os Fora da Lei e Renegados',
-};
 
 export const PromptModal: React.FC<PromptModalProps> = ({
   pending,
@@ -48,7 +40,6 @@ export const PromptModal: React.FC<PromptModalProps> = ({
   arrowPile,
   turnSecondsLeft = 0,
   isAwaitingMyIntro = false,
-  isThreePlayerMode = false,
   onConfirmIntro,
   onBartChoice,
   onRestart,
@@ -182,9 +173,7 @@ export const PromptModal: React.FC<PromptModalProps> = ({
   if (isAwaitingMyIntro) {
     const roleKey: Role =
       localPlayer.role === 'oculto' ? 'fora_da_lei' : localPlayer.role;
-    const goalText = isThreePlayerMode
-      ? THREE_PLAYER_GOAL[roleKey]
-      : ROLE_GOAL[roleKey];
+    const goalText = ROLE_GOAL[roleKey];
 
     return (
       <div className="modal-backdrop modal-backdrop--intro">

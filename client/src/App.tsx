@@ -683,9 +683,6 @@ export const App: React.FC = () => {
           {mode === 'online' && room?.code && (
             <span className="hud-room-tag">Sala {room.code}</span>
           )}
-          {view.isThreePlayerMode && (
-            <span className="hud-room-tag">Modo 3J Aberto</span>
-          )}
         </div>
 
         {mode === 'offline' && (
@@ -862,7 +859,6 @@ export const App: React.FC = () => {
         arrowPile={view.arrowPile}
         turnSecondsLeft={turnSecondsLeft}
         isAwaitingMyIntro={view.isAwaitingMyIntro}
-        isThreePlayerMode={view.isThreePlayerMode}
         onConfirmIntro={handleConfirmIntro}
         onBartChoice={(takeArrow) => sendResolution({ bartTakeArrow: takeArrow })}
         onRestart={() => {

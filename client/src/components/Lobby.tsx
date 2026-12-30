@@ -62,7 +62,7 @@ export const Lobby: React.FC<LobbyProps> = ({
           <p className="lobby-subtitle">Jogo de Dados de Faroeste • 3 a 8 Jogadores</p>
           <div className={`conn-pill ${connected ? 'conn-pill--on' : 'conn-pill--off'}`}>
             {connected ? <Wifi size={13} /> : <WifiOff size={13} />}
-            <span>{connected ? 'Servidor Online' : 'Servidor Offline (porta 3001)'}</span>
+            <span>{connected ? 'Servidor Online' : 'Conectando ao servidor...'}</span>
           </div>
         </div>
 

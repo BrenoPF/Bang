@@ -42,14 +42,13 @@ export interface InternalGameState {
   turnDurationMs: number;
   timerSeq: number;
   awaitingIntroIds: string[];
+  turnStartAliveIds: string[];
   slabUsedThisTurn: boolean;
   consumedBeerDice: number[];
   gatlingFiredThisTurn: boolean;
   gringoTriggeredTargets: string[];
   taskQueue: QueuedTask[];
   pendingResolution: PendingResolution | null;
-  isThreePlayerMode: boolean;
-  threePlayerFreeForAll: boolean;
   winner: GameWinner | null;
   logs: LogEntry[];
 }
@@ -69,8 +68,6 @@ export interface SanitizedGameState {
   isAwaitingMyIntro: boolean;
   waitingIntroCount: number;
   pendingResolution: PendingResolution | null;
-  isThreePlayerMode: boolean;
-  threePlayerFreeForAll: boolean;
   lastShot: ShotEvent | null;
   shotSeq: number;
   winner: GameWinner | null;
@@ -97,7 +94,7 @@ export interface PlayerSetup {
 const DIE_FACES: DieFace[] = ['flecha', 'dinamite', 'alvo1', 'alvo2', 'cerveja', 'gatling'];
 
 const ROLE_DISTRIBUTIONS: Record<number, Role[]> = {
-  3: ['assistente', 'renegado', 'fora_da_lei'],
+  3: ['xerife', 'renegado', 'fora_da_lei'],
   4: ['xerife', 'renegado', 'fora_da_lei', 'fora_da_lei'],
   5: ['xerife', 'renegado', 'fora_da_lei', 'fora_da_lei', 'assistente'],
   6: ['xerife', 'renegado', 'fora_da_lei', 'fora_da_lei', 'fora_da_lei', 'assistente'],
@@ -207,17 +204,25 @@ export function computePlayerDistance(
   return Math.min(cw, ccw);
 }
 
+/**
+ * Regra oficial: ao contar lugares, exclui apenas jogadores eliminados em turnos anteriores.
+ */
 function computeInternalDistance(
   state: InternalGameStateWithFx,
   fromId: string,
   toId: string
 ): number {
   if (fromId === toId) return 0;
-  const alive = getAlivePlayers(state);
-  const fromIdx = alive.findIndex((p) => p.id === fromId);
-  const toIdx = alive.findIndex((p) => p.id === toId);
+  const ring =
+    state.turnStartAliveIds.length > 0
+      ? state.players.filter(
+          (p) => state.turnStartAliveIds.includes(p.id) || p.isAlive
+        )
+      : getAlivePlayers(state);
+  const fromIdx = ring.findIndex((p) => p.id === fromId);
+  const toIdx = ring.findIndex((p) => p.id === toId);
   if (fromIdx === -1 || toIdx === -1) return 99;
-  const n = alive.length;
+  const n = ring.length;
   const cw = (toIdx - fromIdx + n) % n;
   const ccw = (fromIdx - toIdx + n) % n;
   return Math.min(cw, ccw);
@@ -228,13 +233,12 @@ export function createGameState(setups: PlayerSetup[]): InternalGameStateWithFx 
     throw new Error('Poeira & Chumbo suporta de 3 a 8 jogadores.');
   }
 
-  const isThreePlayerMode = setups.length === 3;
   const roles = shuffleArray(ROLE_DISTRIBUTIONS[setups.length]);
 
   const state: InternalGameStateWithFx = {
     players: setups.map((s, idx) => {
       const role = roles[idx];
-      // Xerife começa com +2 balas adicionais (exceto em 3 jogadores onde não há Xerife)
+      // Regra oficial: o Xerife SEMPRE joga com +2 balas adicionais e é o único revelado
       const maxHp = s.baseHp + (role === 'xerife' ? 2 : 0);
       return {
         id: s.id,
@@ -271,39 +275,28 @@ export function createGameState(setups: PlayerSetup[]): InternalGameStateWithFx 
     turnDurationMs: TURN_DURATION_MS,
     timerSeq: 1,
     awaitingIntroIds: setups.filter((s) => !s.isBot).map((s) => s.id),
+    turnStartAliveIds: setups.map((s) => s.id),
     slabUsedThisTurn: false,
     consumedBeerDice: [],
     gatlingFiredThisTurn: false,
     gringoTriggeredTargets: [],
     taskQueue: [],
     pendingResolution: null,
-    isThreePlayerMode,
-    threePlayerFreeForAll: false,
     lastShot: null,
     shotSeq: 0,
     winner: null,
     logs: [],
   };
 
-  const starter = isThreePlayerMode
-    ? state.players.find((p) => p.role === 'assistente')!
-    : state.players.find((p) => p.role === 'xerife')!;
+  const sheriff = state.players.find((p) => p.role === 'xerife')!;
 
-  if (isThreePlayerMode) {
-    addLog(
-      state,
-      'Partida especial de 3 jogadores! Todas as identidades são abertas: Assistente caça Renegado, Renegado caça Fora da Lei, Fora da Lei caça Assistente.',
-      'system'
-    );
-  } else {
-    addLog(
-      state,
-      `Partida iniciada com ${setups.length} jogadores! ${starter.name} é o Xerife (+2 balas).`,
-      'system'
-    );
-  }
+  addLog(
+    state,
+    `Partida iniciada com ${setups.length} jogadores! ${sheriff.name} revelou a estrela de Xerife (+2 balas). As demais funções permanecem em segredo!`,
+    'system'
+  );
 
-  beginTurn(state, starter.id);
+  beginTurn(state, sheriff.id);
   if (state.awaitingIntroIds.length > 0) {
     setActionTimer(state, 0);
   }
@@ -345,75 +338,12 @@ function getNextAlivePlayer(
 
 function checkGameEnd(
   state: InternalGameStateWithFx,
-  recentEliminations: Array<{ victim: InternalPlayer; killerId: string | null }>
+  _recentEliminations: Array<{ victim: InternalPlayer; killerId: string | null }>
 ) {
   if (state.winner) return;
   const alive = getAlivePlayers(state);
 
-  // Regras especiais de 3 jogadores
-  if (state.isThreePlayerMode) {
-    if (!state.threePlayerFreeForAll && recentEliminations.length > 0) {
-      // Verifica se o caçador designado matou pessoalmente seu alvo
-      const targetMap: Record<Role, Role> = {
-        assistente: 'renegado',
-        renegado: 'fora_da_lei',
-        fora_da_lei: 'assistente',
-        xerife: 'fora_da_lei',
-      };
-      for (const elim of recentEliminations) {
-        if (elim.killerId) {
-          const killer = getPlayer(state, elim.killerId);
-          if (killer && killer.isAlive && targetMap[killer.role] === elim.victim.role) {
-            state.winner = {
-              team: 'especial_3p',
-              winnerIds: [killer.id],
-              title: `Vitória de ${killer.name} (${ROLE_LABEL[killer.role]})!`,
-              description: `${killer.name} eliminou pessoalmente seu alvo (${elim.victim.name} — ${ROLE_LABEL[elim.victim.role]})!`,
-            };
-            finishGame(state);
-            return;
-          }
-        }
-      }
-
-      // Alvo morreu por outro motivo: os sobreviventes entram em duelo final!
-      if (alive.length === 2) {
-        state.threePlayerFreeForAll = true;
-        addLog(
-          state,
-          'O alvo não foi morto pelo seu caçador! Novo objetivo para os 2 sobreviventes: ser o único sobrevivente!',
-          'system'
-        );
-        return;
-      }
-    }
-
-    if (alive.length === 1) {
-      const sole = alive[0];
-      state.winner = {
-        team: 'especial_3p',
-        winnerIds: [sole.id],
-        title: `Vitória de ${sole.name}!`,
-        description: `${sole.name} (${ROLE_LABEL[sole.role]}) é o único sobrevivente!`,
-      };
-      finishGame(state);
-      return;
-    }
-
-    if (alive.length === 0) {
-      state.winner = {
-        team: 'especial_3p',
-        winnerIds: [],
-        title: 'Poeira e Silêncio!',
-        description: 'Todos os pistoleiros caíram ao mesmo tempo no duelo de 3 jogadores!',
-      };
-      finishGame(state);
-      return;
-    }
-    return;
-  }
-
-  // Regras padrão (4 a 8 jogadores)
+  // Regras oficiais de vitória com Xerife obrigatório e identidades secretas
   const sheriff = state.players.find((p) => p.role === 'xerife')!;
   if (!sheriff.isAlive) {
     if (alive.length === 1 && alive[0].role === 'renegado') {
@@ -649,6 +579,7 @@ function beginTurn(state: InternalGameStateWithFx, playerId: string) {
     p.isTurn = p.id === player.id;
   }
   state.currentTurnPlayerId = player.id;
+  state.turnStartAliveIds = getAlivePlayers(state).map((p) => p.id);
   state.rollsUsed = 0;
   state.maxRolls = player.characterId === 'duke' ? 4 : 3;
   state.slabUsedThisTurn = false;
@@ -842,14 +773,17 @@ export function getValidTargetsForShotDie(
   const others = alive.filter((p) => p.id !== actor.id);
   if (others.length === 0) return [];
 
-  // Regra oficial: com apenas 2 ou 3 jogadores vivos, Alvo (2) é tratado como Alvo (1)
+  const ringSize =
+    state.turnStartAliveIds.length > 0 ? state.turnStartAliveIds.length : alive.length;
+
+  // Regra oficial: com apenas 2 ou 3 jogadores restantes na contagem da rodada, Alvo (2) é tratado como Alvo (1)
   const effectiveFace: 'alvo1' | 'alvo2' =
-    alive.length <= 3 && face === 'alvo2' ? 'alvo1' : face;
+    ringSize <= 3 && face === 'alvo2' ? 'alvo1' : face;
 
   const allowedDistances = new Set<number>();
   if (actor.characterId === 'calamidade') {
     allowedDistances.add(1);
-    if (alive.length > 3) allowedDistances.add(2);
+    if (ringSize > 3) allowedDistances.add(2);
   } else if (actor.characterId === 'rose') {
     if (effectiveFace === 'alvo1') {
       allowedDistances.add(1);
@@ -893,17 +827,17 @@ function startResolutionPhase(state: InternalGameStateWithFx) {
   for (const d of state.dice) {
     if (d.face === 'cerveja') queue.push({ kind: 'cerveja', dieIndex: d.index });
   }
-  // 5A. Kit Carlson (1 flecha descartada por Gatling)
-  if (actor.characterId === 'kit') {
-    for (const d of state.dice) {
-      if (d.face === 'gatling') queue.push({ kind: 'kit_arrow', dieIndex: d.index });
-    }
-  }
-  // 5B. Metralhadora Gatling (3+, ou 2+ com Bento the Kid)
+  // 5A. Metralhadora Gatling (3+, ou 2+ com Bento the Kid): causa 1 dano nos outros e descarta todas as próprias flechas
   const gatlingCount = state.dice.filter((d) => d.face === 'gatling').length;
   const threshold = actor.characterId === 'willy' ? 2 : 3;
   if (gatlingCount >= threshold) {
     queue.push({ kind: 'gatling_blast' });
+  }
+  // 5B. Kit Carlson: além de zerar suas próprias flechas se ativou 3+ Gatlings, descarta 1 flecha de qualquer jogador por dado Gatling
+  if (actor.characterId === 'kit') {
+    for (const d of state.dice) {
+      if (d.face === 'gatling') queue.push({ kind: 'kit_arrow', dieIndex: d.index });
+    }
   }
 
   queue.push({ kind: 'end_turn_cleanup' });
@@ -1286,8 +1220,9 @@ export function sanitizeStateForPlayer(
   const isGameOver = Boolean(state.winner);
   return {
     players: state.players.map((p) => {
+      // SIGILO ESTRITO: somente o próprio jogador vê sua função secreta.
+      // Para os demais, apenas o Xerife (sempre público) ou jogadores já eliminados / fim de jogo têm a função revelada!
       const revealRole =
-        state.isThreePlayerMode ||
         p.id === viewerId ||
         p.role === 'xerife' ||
         !p.isAlive ||
@@ -1326,8 +1261,6 @@ export function sanitizeStateForPlayer(
     isAwaitingMyIntro: !isGameOver && state.awaitingIntroIds.includes(viewerId),
     waitingIntroCount: isGameOver ? 0 : state.awaitingIntroIds.length,
     pendingResolution: state.pendingResolution,
-    isThreePlayerMode: state.isThreePlayerMode,
-    threePlayerFreeForAll: state.threePlayerFreeForAll,
     lastShot: state.lastShot,
     shotSeq: state.shotSeq,
     winner: state.winner,

@@ -1,4 +1,3 @@
-import { Role } from '../types';
 import {
   InternalGameStateWithFx,
   InternalPlayer,
@@ -31,17 +30,7 @@ function chooseBestAttackTarget(
 
   if (candidates.length <= 1) return validIds[0];
 
-  if (state.isThreePlayerMode && !state.threePlayerFreeForAll) {
-    const huntMap: Record<Role, Role> = {
-      assistente: 'renegado',
-      renegado: 'fora_da_lei',
-      fora_da_lei: 'assistente',
-      xerife: 'fora_da_lei',
-    };
-    const prey = candidates.find((c) => c.role === huntMap[bot.role]);
-    if (prey) return prey.id;
-  }
-
+  // Bots respeitam 100% o sigilo: apenas o Xerife tem identidade conhecida na mesa!
   const sheriff = candidates.find((c) => c.role === 'xerife');
   const nonSheriffs = candidates.filter((c) => c.role !== 'xerife');
 
