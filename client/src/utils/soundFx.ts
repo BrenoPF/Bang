@@ -383,3 +383,46 @@ export function playTimerTickSound(urgent = false) {
   osc.start();
   osc.stop(ctx.currentTime + 0.05);
 }
+
+/**
+ * Som físico de flecha indígena: silvo curto de penas cortando o ar + impacto seco na madeira.
+ */
+export function playArrowSound() {
+  const ctx = getCtx();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+
+  // 1. Silvo rápido no ar (whoosh)
+  const whoosh = ctx.createBufferSource();
+  whoosh.buffer = getNoiseBuffer(ctx);
+  const bp = ctx.createBiquadFilter();
+  bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(900, now);
+  bp.frequency.exponentialRampToValueAtTime(2400, now + 0.14);
+  bp.Q.value = 2.2;
+
+  const wGain = ctx.createGain();
+  wGain.gain.setValueAtTime(0.001, now);
+  wGain.gain.linearRampToValueAtTime(0.11, now + 0.07);
+  wGain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+
+  whoosh.connect(bp);
+  bp.connect(wGain);
+  wGain.connect(ctx.destination);
+  whoosh.start(now, Math.random() * 0.8, 0.18);
+
+  // 2. Impacto seco da ponta cravando na madeira + vibração da haste
+  const tHit = now + 0.14;
+  triggerFeltOakThud(ctx, tHit, 0.95, 0);
+  const twang = ctx.createOscillator();
+  const tGain = ctx.createGain();
+  twang.type = 'triangle';
+  twang.frequency.setValueAtTime(310, tHit);
+  twang.frequency.exponentialRampToValueAtTime(118, tHit + 0.11);
+  tGain.gain.setValueAtTime(0.14, tHit);
+  tGain.gain.exponentialRampToValueAtTime(0.001, tHit + 0.12);
+  twang.connect(tGain);
+  tGain.connect(ctx.destination);
+  twang.start(tHit);
+  twang.stop(tHit + 0.125);
+}

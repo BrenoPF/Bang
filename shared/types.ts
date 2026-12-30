@@ -81,6 +81,17 @@ export interface ShotEvent {
   isGatling?: boolean;
 }
 
+export interface ArrowEvent {
+  id: number;
+  targetId: string;
+  targetName: string;
+  count: number;
+  totalHeld: number;
+  pileLeft: number;
+  triggeredIndianAttack: boolean;
+  source: 'dado' | 'forasteiro' | 'bartolomeu';
+}
+
 export interface LogEntry {
   id: string;
   time: string;

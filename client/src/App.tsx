@@ -9,7 +9,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { ChatMessage, Player, RoomSummary, ShotEvent } from '../../shared/types';
+import { ArrowEvent, ChatMessage, Player, RoomSummary, ShotEvent } from '../../shared/types';
 import {
   InternalGameStateWithFx,
   PlayerSetup,
@@ -31,6 +31,7 @@ import {
 import { CHARACTERS } from '../../shared/engine/characters';
 import { shuffleArray } from '../../shared/engine/deck';
 import {
+  playArrowSound,
   playCardSound,
   playDiceThrowRustle,
   playDieKeepSound,
@@ -108,11 +109,13 @@ export const App: React.FC = () => {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [vfx, setVfx] = useState<ActionVfxEvent | null>(null);
   const [activeShot, setActiveShot] = useState<ShotEvent | null>(null);
+  const [activeArrow, setActiveArrow] = useState<ArrowEvent | null>(null);
   const [recoil, setRecoil] = useState(false);
 
   const lastLogIdRef = useRef<string | null>(null);
   const lastRollAnimRef = useRef<number>(0);
   const lastShotSeqRef = useRef<number>(0);
+  const lastArrowSeqRef = useRef<number>(0);
   const lastTurnIdRef = useRef<string>('');
   const shotCooldownUntilRef = useRef<number>(0);
   const timerSyncRef = useRef<{
@@ -143,6 +146,29 @@ export const App: React.FC = () => {
     lastTickSecondRef.current = -1;
   }, [view.timerSeq, view.turnRemainingMs, view.turnDurationMs]);
 
+  // Voo explícito de Flecha + som de arco/flecha sincronizado após o dado bater no feltro
+  useEffect(() => {
+    if (mode === 'lobby') return;
+    if (view.lastArrow && view.arrowSeq > lastArrowSeqRef.current) {
+      lastArrowSeqRef.current = view.arrowSeq;
+      const ev = view.lastArrow;
+      const launchDelay = ev.source === 'dado' ? 460 : 0;
+
+      const tStart = setTimeout(() => {
+        setActiveArrow(ev);
+        playArrowSound();
+      }, launchDelay);
+
+      const tClear = setTimeout(() => {
+        setActiveArrow((curr) => (curr?.id === ev.id ? null : curr));
+      }, launchDelay + 2250);
+
+      return () => {
+        clearTimeout(tStart);
+        clearTimeout(tClear);
+      };
+    }
+  }, [view.lastArrow, view.arrowSeq, mode]);
   // Rastros nítidos de ataque em tela cheia + som garantido de disparo
   useEffect(() => {
     if (mode === 'lobby') return;
@@ -289,9 +315,11 @@ export const App: React.FC = () => {
   const restartOfflineGame = (count = playerCount) => {
     engineRef.current = buildNewOfflineGame(count);
     lastShotSeqRef.current = 0;
+    lastArrowSeqRef.current = 0;
     lastRollAnimRef.current = 0;
     lastLogIdRef.current = null;
     setActiveShot(null);
+    setActiveArrow(null);
     setSlabDouble(false);
     setFeedback(null);
     setView(sanitizeStateForPlayer(engineRef.current, 'p1'));
@@ -764,9 +792,10 @@ export const App: React.FC = () => {
 
       {feedback && <div className="toast-banner">{feedback}</div>}
 
-      {/* Overlay de Combate em Tela Cheia (mostra com nitidez quem atacou quem) */}
+      {/* Overlay de Combate e Flechas em Tela Cheia */}
       <CombatTracerOverlay
         shot={activeShot}
+        arrowEvent={activeArrow}
         localPlayerId={localPlayer.id}
         players={view.players}
       />

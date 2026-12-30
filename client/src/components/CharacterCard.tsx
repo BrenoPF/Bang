@@ -35,14 +35,18 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
   const hpPercent = Math.max(0, Math.min(100, (player.hp / Math.max(1, player.maxHp)) * 100));
 
   const prevHp = useRef(player.hp);
+  const prevArrows = useRef(player.arrows);
   const prevPlayerId = useRef(player.id);
   const [floatTag, setFloatTag] = useState<{ text: string; kind: 'dmg' | 'heal' } | null>(null);
+  const [arrowFloat, setArrowFloat] = useState<{ text: string; gained: boolean } | null>(null);
 
   useEffect(() => {
     if (prevPlayerId.current !== player.id) {
       prevPlayerId.current = player.id;
       prevHp.current = player.hp;
+      prevArrows.current = player.arrows;
       setFloatTag(null);
+      setArrowFloat(null);
       return;
     }
     const diff = player.hp - prevHp.current;
@@ -58,6 +62,27 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
       return () => clearTimeout(t);
     }
   }, [player.hp, player.id]);
+
+  useEffect(() => {
+    const diff = player.arrows - prevArrows.current;
+    prevArrows.current = player.arrows;
+    if (diff > 0) {
+      setArrowFloat({
+        text: `+${diff} ${diff === 1 ? 'FLECHA!' : 'FLECHAS!'}`,
+        gained: true,
+      });
+      const t = setTimeout(() => setArrowFloat(null), 2050);
+      return () => clearTimeout(t);
+    }
+    if (diff < 0 && player.arrows >= 0) {
+      setArrowFloat({
+        text: player.arrows === 0 ? 'FLECHAS ZERADAS' : `${diff} FLECHA`,
+        gained: false,
+      });
+      const t = setTimeout(() => setArrowFloat(null), 1600);
+      return () => clearTimeout(t);
+    }
+  }, [player.arrows]);
 
   const isBeingHit = Boolean(recentAttackerName) || floatTag?.kind === 'dmg';
   const showTurnGlow = isMyTurn || isMyAction;
@@ -85,6 +110,7 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
           'hero-char-card',
           showTurnGlow ? 'hero-char-card--turn' : '',
           isBeingHit ? 'hero-char-card--hit' : '',
+          arrowFloat?.gained ? 'hero-char-card--arrow-hit' : '',
           isClickableSelf ? 'hero-char-card--self-target' : '',
         ]
           .filter(Boolean)
@@ -120,6 +146,18 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
           <div className={`hero-float-chip hero-float-chip--${floatTag.kind}`}>
             <span>{floatTag.text}</span>
             <BrassCartridgeSvg className="float-bullet-svg" />
+          </div>
+        )}
+
+        {/* Alerta Flutuante Super Explícito quando VOCÊ recebe ou descarta Flechas */}
+        {arrowFloat && (
+          <div
+            className={`hero-arrow-float ${
+              arrowFloat.gained ? 'hero-arrow-float--gain' : 'hero-arrow-float--drop'
+            }`}
+          >
+            <IndianArrowSvg className="float-arrow-svg" />
+            <span>{arrowFloat.text}</span>
           </div>
         )}
 
@@ -182,12 +220,28 @@ export const CharacterCard: React.FC<CharacterCardProps> = ({
             </div>
             <div className="hero-tokens-row">
               <BulletChitsRow hp={player.hp} maxHp={player.maxHp} size={27} />
-              {player.arrows > 0 && (
-                <div className="willy-arrows-box" title={`${player.arrows} flecha(s) com você`}>
-                  <IndianArrowSvg className="willy-arrow-svg" />
-                  <strong>×{player.arrows}</strong>
-                </div>
-              )}
+              <div
+                className={[
+                  'willy-arrows-box',
+                  player.arrows === 0
+                    ? 'willy-arrows-box--zero'
+                    : player.arrows >= 2
+                      ? 'willy-arrows-box--danger'
+                      : 'willy-arrows-box--active',
+                ].join(' ')}
+                title={
+                  player.arrows > 0
+                    ? `ATENÇÃO: Você está com ${player.arrows} flecha(s)! Quando a última flecha da pilha acabar, você perderá ${player.arrows} vida(s).`
+                    : 'Nenhuma flecha acumulada com você.'
+                }
+              >
+                <IndianArrowSvg className="willy-arrow-svg" />
+                <strong>
+                  {player.arrows === 0
+                    ? '0 Flechas'
+                    : `${player.arrows} ${player.arrows === 1 ? 'FLECHA' : 'FLECHAS'}`}
+                </strong>
+              </div>
             </div>
           </div>
 

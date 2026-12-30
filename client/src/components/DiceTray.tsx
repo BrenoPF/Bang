@@ -386,24 +386,39 @@ const SingleDie3D: React.FC<SingleDie3DProps> = ({
     '--target-ry': `${rot.ry}deg`,
   } as React.CSSProperties;
 
+  const isDynamiteFace = rollsUsed > 0 && slot.face === 'dinamite';
+  const isBlackjackDynamite = isDynamiteFace && !slot.lockedDynamite;
+
   return (
     <div className="die-slot-col">
       <button
         type="button"
-        disabled={!canToggleKeep || slot.lockedDynamite}
+        disabled={!canToggleKeep}
         onClick={() => onToggleKeep(slot.index)}
         style={sceneVars}
         className={[
           'die-3d-scene',
           rollsUsed === 0 ? 'die-3d-scene--preview' : '',
           slot.kept ? 'die-3d-scene--kept' : '',
-          slot.lockedDynamite ? 'die-3d-scene--dynamite' : '',
+          isDynamiteFace ? 'die-3d-scene--dynamite' : '',
+          slot.lockedDynamite ? 'die-3d-scene--locked-bomb' : '',
           isResolvingThis ? 'die-3d-scene--resolving' : '',
         ]
           .filter(Boolean)
           .join(' ')}
-        title={meta.tip}
+        title={
+          slot.lockedDynamite
+            ? 'DINAMITE TRAVADA: este dado NÃO pode ser rerrolado!'
+            : isBlackjackDynamite
+              ? 'Habilidade de João Carvão: clique apenas se quiser arriscar rerrolar esta Dinamite!'
+              : meta.tip
+        }
       >
+        {rollsUsed > 0 && slot.lockedDynamite && (
+          <span className="die-bomb-padlock" aria-hidden="true">
+            <Lock size={11} />
+          </span>
+        )}
         <span ref={shadowRef} className="die-felt-shadow" aria-hidden="true" />
         <span ref={bodyRef} className="die-throw-body">
           <span ref={cubeRef} className="die-3d-cube">
@@ -422,19 +437,29 @@ const SingleDie3D: React.FC<SingleDie3DProps> = ({
             'die-status-tag',
             slot.lockedDynamite
               ? 'die-status--locked'
-              : slot.kept
-                ? 'die-status--kept'
-                : canToggleKeep
-                  ? 'die-status--reroll'
-                  : '',
+              : isBlackjackDynamite && slot.kept
+                ? 'die-status--locked'
+                : slot.kept
+                  ? 'die-status--kept'
+                  : canToggleKeep
+                    ? 'die-status--reroll'
+                    : '',
           ]
             .filter(Boolean)
             .join(' ')}
         >
           {slot.lockedDynamite ? (
             <>
-              <Lock size={10} /> Travado
+              <Lock size={10} /> BOMBA TRAVADA
             </>
+          ) : isBlackjackDynamite ? (
+            slot.kept ? (
+              <>
+                <Lock size={10} /> Bomba (João Carvão)
+              </>
+            ) : (
+              'Rerrolar (João Carvão)'
+            )
           ) : slot.kept ? (
             <>
               <Lock size={10} /> Mantido

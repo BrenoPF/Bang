@@ -1,4 +1,5 @@
 import {
+  ArrowEvent,
   DieFace,
   DieSlot,
   GameWinner,
@@ -70,6 +71,8 @@ export interface SanitizedGameState {
   pendingResolution: PendingResolution | null;
   lastShot: ShotEvent | null;
   shotSeq: number;
+  lastArrow: ArrowEvent | null;
+  arrowSeq: number;
   winner: GameWinner | null;
   logs: LogEntry[];
 }
@@ -77,6 +80,8 @@ export interface SanitizedGameState {
 export interface InternalGameStateWithFx extends InternalGameState {
   lastShot: ShotEvent | null;
   shotSeq: number;
+  lastArrow: ArrowEvent | null;
+  arrowSeq: number;
 }
 
 export interface PlayerSetup {
@@ -284,6 +289,8 @@ export function createGameState(setups: PlayerSetup[]): InternalGameStateWithFx 
     pendingResolution: null,
     lastShot: null,
     shotSeq: 0,
+    lastArrow: null,
+    arrowSeq: 0,
     winner: null,
     logs: [],
   };
@@ -443,8 +450,8 @@ function triggerSamVultureIfAny(
 /**
  * Entrega 1 flecha ao jogador e dispara Ataque Indígena imediatamente se for a última da pilha.
  */
-function giveArrowToPlayer(state: InternalGameStateWithFx, target: InternalPlayer) {
-  if (state.winner || !target.isAlive) return;
+function giveArrowToPlayer(state: InternalGameStateWithFx, target: InternalPlayer): boolean {
+  if (state.winner || !target.isAlive) return false;
 
   state.arrowPile -= 1;
   target.arrows += 1;
@@ -468,8 +475,7 @@ function giveArrowToPlayer(state: InternalGameStateWithFx, target: InternalPlaye
         p.hp = Math.max(0, p.hp - dmg);
         addLog(
           state,
-          `🏹 ${p.name} perdeu ${dmg} vida(s) no Ataque Indígena${
-            p.characterId === 'jourdonnais' && p.arrows > 1 ? ' (Jordão Couraça!)' : ''
+          `🏹 ${p.name} perdeu ${dmg} vida(s) no Ataque Indígena${p.characterId === 'jourdonnais' && p.arrows > 1 ? ' (Jordão Couraça!)' : ''
           }.`,
           'damage'
         );
@@ -497,7 +503,29 @@ function giveArrowToPlayer(state: InternalGameStateWithFx, target: InternalPlaye
       );
       checkGameEnd(state, eliminations);
     }
+    return true;
   }
+  return false;
+}
+
+function recordArrowEvent(
+  state: InternalGameStateWithFx,
+  target: InternalPlayer,
+  count: number,
+  triggeredIndianAttack: boolean,
+  source: ArrowEvent['source']
+) {
+  state.arrowSeq += 1;
+  state.lastArrow = {
+    id: state.arrowSeq,
+    targetId: target.id,
+    targetName: target.name,
+    count,
+    totalHeld: target.arrows,
+    pileLeft: state.arrowPile,
+    triggeredIndianAttack,
+    source,
+  };
 }
 
 /**
@@ -561,7 +589,8 @@ function applyDirectDamage(
         `🐍 Habilidade de ${target.name} (El Forasteiro): ${attacker.name} deve pegar 1 flecha!`,
         'action'
       );
-      giveArrowToPlayer(state, attacker);
+      const triggered = giveArrowToPlayer(state, attacker);
+      recordArrowEvent(state, attacker, 1, triggered, 'forasteiro');
     }
   }
 }
@@ -630,10 +659,17 @@ export function toggleKeepDie(
   if (state.rollsUsed === 0) {
     return { ok: false, error: 'Faça a primeira rolagem dos 5 dados primeiro!' };
   }
+  const player = getPlayer(state, playerId)!;
   const die = state.dice[dieIndex];
   if (!die) return { ok: false, error: 'Dado inválido.' };
-  if (die.lockedDynamite) {
-    return { ok: false, error: 'Dinamite não pode ser rerrolada!' };
+  if (
+    die.lockedDynamite ||
+    (die.face === 'dinamite' && player.characterId !== 'blackjack')
+  ) {
+    return {
+      ok: false,
+      error: 'O dado de Dinamite fica travado e não pode ser rerrolado!',
+    };
   }
 
   die.kept = !die.kept;
@@ -657,11 +693,25 @@ export function rollDice(
   const player = getPlayer(state, playerId)!;
   const isFirstRoll = state.rollsUsed === 0;
 
+  if (!isFirstRoll && player.characterId !== 'blackjack') {
+    for (const d of state.dice) {
+      if (d.face === 'dinamite') {
+        d.lockedDynamite = true;
+        d.kept = true;
+      }
+    }
+  }
+
   const indicesToRoll = isFirstRoll
     ? [0, 1, 2, 3, 4]
     : state.dice
-        .filter((d) => !d.kept && !d.lockedDynamite)
-        .map((d) => d.index);
+      .filter(
+        (d) =>
+          !d.kept &&
+          !d.lockedDynamite &&
+          !(d.face === 'dinamite' && player.characterId !== 'blackjack')
+      )
+      .map((d) => d.index);
 
   if (indicesToRoll.length === 0) {
     return {
@@ -677,8 +727,14 @@ export function rollDice(
     if (indicesToRoll.includes(d.index)) {
       d.face = randomDieFace();
       d.justRolled = true;
-      d.lockedDynamite = d.face === 'dinamite' && player.characterId !== 'blackjack';
-      if (d.lockedDynamite) d.kept = true;
+      if (d.face === 'dinamite') {
+        // Toda Dinamite entra TRAVADA/MANTIDA ao cair (nunca cai em "Rerrolar" automático).
+        // Apenas João Carvão pode clicar manualmente para destravar se tiver menos de 3.
+        d.lockedDynamite = player.characterId !== 'blackjack';
+        d.kept = true;
+      } else {
+        d.lockedDynamite = false;
+      }
     } else {
       d.justRolled = false;
     }
@@ -702,14 +758,24 @@ export function rollDice(
 
   // 1. Resolver IMEDIATAMENTE cada Flecha rolada agora
   const newArrows = state.dice.filter((d) => d.justRolled && d.face === 'flecha').length;
-  for (let i = 0; i < newArrows; i++) {
-    giveArrowToPlayer(state, player);
-    if (state.winner) return { ok: true };
-    if (!player.isAlive) {
-      const next = getNextAlivePlayer(state, player.id);
-      beginTurn(state, next.id);
-      return { ok: true };
+  if (newArrows > 0) {
+    let triggeredAttack = false;
+    for (let i = 0; i < newArrows; i++) {
+      if (giveArrowToPlayer(state, player)) {
+        triggeredAttack = true;
+      }
+      if (state.winner) {
+        recordArrowEvent(state, player, newArrows, triggeredAttack, 'dado');
+        return { ok: true };
+      }
+      if (!player.isAlive) {
+        recordArrowEvent(state, player, newArrows, triggeredAttack, 'dado');
+        const next = getNextAlivePlayer(state, player.id);
+        beginTurn(state, next.id);
+        return { ok: true };
+      }
     }
+    recordArrowEvent(state, player, newArrows, triggeredAttack, 'dado');
   }
 
   // 2. Verificar 3 ou mais Dinamites
@@ -1003,8 +1069,7 @@ function advanceResolutionQueue(state: InternalGameStateWithFx) {
           actor.hp = Math.min(actor.maxHp, actor.hp + 2);
           addLog(
             state,
-            `🌹 ${actor.name} (Suzana Lafayette) não rolou alvos e recuperou +${
-              actor.hp - before
+            `🌹 ${actor.name} (Suzana Lafayette) não rolou alvos e recuperou +${actor.hp - before
             } vida(s)!`,
             'heal'
           );
@@ -1144,8 +1209,7 @@ export function resolvePendingAction(
     if (gained > 0) {
       addLog(
         state,
-        `🍺 ${actor.name} deu Cerveja para ${
-          target.id === actor.id ? 'si mesmo' : target.name
+        `🍺 ${actor.name} deu Cerveja para ${target.id === actor.id ? 'si mesmo' : target.name
         } (+${gained} vida).`,
         'heal'
       );
@@ -1192,7 +1256,8 @@ export function resolvePendingAction(
         `🛡 ${bart.name} (Bartolomeu Casca) preferiu pegar 1 flecha em vez de perder 1 vida!`,
         'action'
       );
-      giveArrowToPlayer(state, bart);
+      const triggered = giveArrowToPlayer(state, bart);
+      recordArrowEvent(state, bart, 1, triggered, 'bartolomeu');
     } else {
       applyDirectDamage(
         state,
@@ -1263,6 +1328,8 @@ export function sanitizeStateForPlayer(
     pendingResolution: state.pendingResolution,
     lastShot: state.lastShot,
     shotSeq: state.shotSeq,
+    lastArrow: state.lastArrow,
+    arrowSeq: state.arrowSeq,
     winner: state.winner,
     logs: state.logs,
   };

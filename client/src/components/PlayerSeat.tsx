@@ -34,7 +34,9 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
   const isDead = !player.isAlive;
   const isValidTarget = targetMode !== 'none';
   const prevHp = useRef(player.hp);
+  const prevArrows = useRef(player.arrows);
   const [floatTag, setFloatTag] = useState<{ text: string; kind: 'dmg' | 'heal' } | null>(null);
+  const [arrowFloat, setArrowFloat] = useState<{ text: string; gained: boolean } | null>(null);
 
   useEffect(() => {
     const diff = player.hp - prevHp.current;
@@ -50,6 +52,27 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
       return () => clearTimeout(t);
     }
   }, [player.hp]);
+
+  useEffect(() => {
+    const diff = player.arrows - prevArrows.current;
+    prevArrows.current = player.arrows;
+    if (diff > 0) {
+      setArrowFloat({
+        text: `+${diff} ${diff === 1 ? 'FLECHA!' : 'FLECHAS!'}`,
+        gained: true,
+      });
+      const t = setTimeout(() => setArrowFloat(null), 1950);
+      return () => clearTimeout(t);
+    }
+    if (diff < 0 && player.isAlive) {
+      setArrowFloat({
+        text: player.arrows === 0 ? '0 FLECHAS' : `${diff} FLECHA`,
+        gained: false,
+      });
+      const t = setTimeout(() => setArrowFloat(null), 1400);
+      return () => clearTimeout(t);
+    }
+  }, [player.arrows, player.isAlive]);
 
   const hpPercent = Math.max(0, Math.min(100, (player.hp / Math.max(1, player.maxHp)) * 100));
   const isAttacker = combatState === 'attacking-me' || combatState === 'attacking-other';
@@ -84,6 +107,17 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
         <div className={`seat-float-chip seat-float-chip--${floatTag.kind}`}>
           <span>{floatTag.text}</span>
           <BrassCartridgeSvg className="float-bullet-svg" />
+        </div>
+      )}
+
+      {arrowFloat && (
+        <div
+          className={`seat-arrow-float ${
+            arrowFloat.gained ? 'seat-arrow-float--gain' : 'seat-arrow-float--drop'
+          }`}
+        >
+          <IndianArrowSvg className="float-arrow-svg" />
+          <span>{arrowFloat.text}</span>
         </div>
       )}
 
@@ -201,13 +235,15 @@ export const PlayerSeat: React.FC<PlayerSeatProps> = ({
 
       {!isDead && player.arrows > 0 && (
         <div
-          className="seat-arrows-strip"
-          title={`${player.arrows} flecha(s) na frente de ${player.name}`}
+          className={`seat-arrows-strip ${player.arrows >= 2 ? 'seat-arrows-strip--danger' : ''}`}
+          title={`${player.arrows} flecha(s) acumuladas com ${player.name}`}
         >
           {Array.from({ length: Math.min(player.arrows, 4) }, (_, i) => (
             <IndianArrowSvg key={i} className="seat-arrow-token-svg" />
           ))}
-          <span className="seat-arrows-count">×{player.arrows}</span>
+          <span className="seat-arrows-count">
+            {player.arrows} {player.arrows === 1 ? 'FLECHA' : 'FLECHAS'}
+          </span>
         </div>
       )}
     </div>

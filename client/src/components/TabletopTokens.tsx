@@ -174,7 +174,7 @@ export const CentralArrowPile: React.FC<{ arrowPile: number }> = ({ arrowPile })
       className={`felt-physical-pile ${arrowPile <= 2 ? 'felt-physical-pile--danger' : ''}`}
       title={`Pilha central: ${arrowPile} de 9 flechas restantes. Quando a última for pega, os indígenas atacam!`}
     >
-      <div className="felt-arrows-fan">
+      <div className="felt-arrows-fan" data-arrow-pile-anchor="true">
         {Array.from({ length: 9 }, (_, i) => {
           const present = i < arrowPile;
           return (

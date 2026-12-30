@@ -771,10 +771,34 @@ body,
 }
 
 .die-3d-scene--dynamite .die-cube-face {
-  border-color: #c92d22;
+  border-color: #e03131;
+  border-width: 2px;
   box-shadow:
-    0 0 12px rgba(201, 45, 34, 0.55),
-    inset 0 2px 4px rgba(255, 245, 240, 0.9);
+    0 0 0 2px #c92a2a,
+    0 0 16px rgba(224, 49, 49, 0.72),
+    inset 0 2px 4px rgba(255, 245, 240, 0.92);
+}
+
+.die-3d-scene--locked-bomb {
+  cursor: not-allowed !important;
+}
+
+.die-bomb-padlock {
+  position: absolute;
+  top: -7px;
+  right: -7px;
+  z-index: 16;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #e03131 0%, #8a1111 100%);
+  border: 1.5px solid #ffe066;
+  color: #fff5f5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
 }
 
 @keyframes resolvingPulse3D {
@@ -1724,24 +1748,86 @@ body,
 .seat-arrows-strip {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  background: rgba(18, 10, 5, 0.86);
-  border: 1px solid rgba(155, 214, 165, 0.45);
-  border-radius: 4px;
-  padding: 1px 7px;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.78);
+  gap: 4px;
+  background: linear-gradient(180deg, #1b4328 0%, #0e2616 100%);
+  border: 1.5px solid #69db7c;
+  border-radius: 999px;
+  padding: 2.5px 11px;
+  box-shadow:
+    0 0 12px rgba(64, 192, 87, 0.45),
+    0 4px 10px rgba(0, 0, 0, 0.82);
+}
+
+.seat-arrows-strip--danger {
+  background: linear-gradient(180deg, #6e2b0e 0%, #3d1405 100%);
+  border-color: #ffc078;
+  box-shadow:
+    0 0 14px rgba(247, 103, 7, 0.65),
+    0 4px 10px rgba(0, 0, 0, 0.85);
 }
 
 .seat-arrow-token-svg {
-  width: 34px;
-  height: 11px;
+  width: 38px;
+  height: 13px;
 }
 
 .seat-arrows-count {
   font-family: var(--font-stamp);
-  font-size: 0.64rem;
-  color: #b7f0c4;
-  margin-left: 3px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #ebfff0;
+  margin-left: 2px;
+}
+
+.seat-arrows-strip--danger .seat-arrows-count {
+  color: #ffe8cc;
+}
+
+.seat-arrow-float,
+.hero-arrow-float {
+  position: absolute;
+  top: -32px;
+  z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-family: var(--font-western);
+  font-size: 0.84rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.92);
+  animation: floatUpFade 1.9s ease-out forwards;
+  pointer-events: none;
+}
+
+.hero-arrow-float {
+  top: -26px;
+  right: 16px;
+  font-size: 0.96rem;
+}
+
+.seat-arrow-float--gain,
+.hero-arrow-float--gain {
+  background: linear-gradient(180deg, #2b8a3e 0%, #14451e 100%);
+  color: #fff9db;
+  border: 2px solid #ffe066;
+  box-shadow:
+    0 0 22px rgba(81, 207, 102, 0.9),
+    0 8px 22px rgba(0, 0, 0, 0.92);
+}
+
+.seat-arrow-float--drop,
+.hero-arrow-float--drop {
+  background: linear-gradient(180deg, #1971c2 0%, #0f3e6e 100%);
+  color: #e7f5ff;
+  border: 1.5px solid #a5d8ff;
+}
+
+.float-arrow-svg {
+  width: 38px;
+  height: 13px;
 }
 
 /* =========================================================
@@ -1788,6 +1874,18 @@ body,
     rgba(190, 20, 14, 0) 48%,
     rgba(196, 24, 16, 0.46) 86%,
     rgba(145, 10, 6, 0.75) 100%
+  );
+  animation: hitVignettePulse 1.85s ease-out forwards;
+}
+
+.combat-arrow-vignette {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(
+    circle at 50% 50%,
+    rgba(36, 138, 61, 0) 52%,
+    rgba(43, 138, 62, 0.34) 88%,
+    rgba(22, 82, 34, 0.62) 100%
   );
   animation: hitVignettePulse 1.85s ease-out forwards;
 }
@@ -1842,6 +1940,71 @@ body,
 .combat-alert-banner--table {
   background: linear-gradient(180deg, #7d360d 0%, #451b04 100%);
   border: 2px solid #ffc078;
+}
+
+.combat-alert-banner--arrow-me {
+  background: linear-gradient(180deg, #1e6b34 0%, #0e3819 100%);
+  border: 2px solid #ffe066;
+  box-shadow:
+    0 0 28px rgba(64, 192, 87, 0.85),
+    0 14px 36px rgba(0, 0, 0, 0.92);
+}
+
+.combat-alert-banner--arrow-other {
+  background: linear-gradient(180deg, #274f2d 0%, #142b17 100%);
+  border: 2px solid #8ce99a;
+}
+
+.combat-alert-banner__arrow-icon {
+  min-width: 52px;
+  height: 38px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.36);
+  border: 1.5px solid rgba(255, 236, 179, 0.65);
+  color: #ffe066;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.banner-indian-arrow-svg {
+  width: 46px;
+  height: 15px;
+}
+
+.arrow-origin-ring {
+  fill: rgba(81, 207, 102, 0.2);
+  stroke: #8ce99a;
+  stroke-width: 2.5px;
+  stroke-dasharray: 6 4;
+  animation: combatRayFade 2.1s ease-out forwards;
+}
+
+.arrow-flight-glow {
+  stroke: rgba(64, 192, 87, 0.52);
+  stroke-width: 11px;
+  stroke-linecap: round;
+  animation: combatRayFade 2.1s ease-out forwards;
+}
+
+.arrow-flight-trail {
+  stroke-width: 3.5px;
+  stroke-dasharray: 14 10;
+  stroke-linecap: round;
+  animation:
+    combatRayFade 2.1s ease-out forwards,
+    rayDashFlow 0.42s linear infinite;
+}
+
+.arrow-impact-ring {
+  fill: rgba(64, 192, 87, 0.24);
+  stroke: #ffe066;
+  stroke-width: 3.5px;
+  animation:
+    combatRayFade 2.1s ease-out forwards,
+    reticleSpinPulse 0.55s ease-in-out infinite;
 }
 
 .combat-alert-banner__icon {
@@ -2045,6 +2208,15 @@ body,
     0 0 36px rgba(224, 49, 49, 0.92),
     0 16px 38px rgba(0, 0, 0, 0.9);
   animation: heroHitShake 0.44s ease;
+}
+
+.hero-char-card--arrow-hit {
+  border-color: #ffe066;
+  box-shadow:
+    0 0 0 3.5px #40c057,
+    0 0 36px rgba(64, 192, 87, 0.9),
+    0 16px 38px rgba(0, 0, 0, 0.9);
+  animation: heroHitShake 0.36s ease;
 }
 
 .hero-floating-badge {
@@ -2302,19 +2474,38 @@ body,
 .willy-arrows-box {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  background: rgba(24, 14, 7, 0.84);
-  color: #b7f0c4;
-  border: 1px solid rgba(155, 214, 165, 0.45);
-  border-radius: 4px;
-  padding: 2px 6px;
+  gap: 5px;
+  border-radius: 999px;
+  padding: 3px 10px;
   font-family: var(--font-stamp);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
+  transition: all 0.2s ease;
+}
+
+.willy-arrows-box--zero {
+  background: rgba(34, 20, 10, 0.16);
+  color: #5c3d20;
+  border: 1px solid rgba(94, 58, 24, 0.28);
+  opacity: 0.78;
+}
+
+.willy-arrows-box--active {
+  background: linear-gradient(180deg, #1b5e2e 0%, #0f381b 100%);
+  color: #ebfff0;
+  border: 1.5px solid #8ce99a;
+  box-shadow: 0 0 12px rgba(64, 192, 87, 0.45);
+}
+
+.willy-arrows-box--danger {
+  background: linear-gradient(180deg, #8a320f 0%, #4d1905 100%);
+  color: #fff4e6;
+  border: 1.5px solid #ffd43b;
+  box-shadow: 0 0 14px rgba(247, 103, 7, 0.6);
 }
 
 .willy-arrow-svg {
-  width: 34px;
-  height: 11px;
+  width: 36px;
+  height: 12px;
 }
 
 /* Quadro embutido limpo para a Habilidade Especial */
