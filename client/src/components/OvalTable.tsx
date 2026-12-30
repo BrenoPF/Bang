@@ -28,11 +28,9 @@ interface OvalTableProps {
   activeDieIndex: number | null;
   canSlabDouble: boolean;
   slabDoubleChecked: boolean;
-  skipLabel?: string | null;
   vfx: ActionVfxEvent | null;
   activeShot: ShotEvent | null;
   recoil: boolean;
-  onSkipAction?: () => void;
   onToggleSlabDouble: () => void;
   onToggleKeepDie: (idx: number) => void;
   onRollDice: () => void;
@@ -125,11 +123,9 @@ export const OvalTable: React.FC<OvalTableProps> = ({
   activeDieIndex,
   canSlabDouble,
   slabDoubleChecked,
-  skipLabel = null,
   vfx,
   activeShot,
   recoil,
-  onSkipAction,
   onToggleSlabDouble,
   onToggleKeepDie,
   onRollDice,
@@ -239,8 +235,6 @@ export const OvalTable: React.FC<OvalTableProps> = ({
             activeDieIndex={activeDieIndex}
             canSlabDouble={canSlabDouble}
             slabDoubleChecked={slabDoubleChecked}
-            skipLabel={skipLabel}
-            onSkipAction={onSkipAction}
             onToggleSlabDouble={onToggleSlabDouble}
             onToggleKeep={onToggleKeepDie}
             onRoll={onRollDice}
