@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  ArrowLeft,
   ArrowRight,
   Clock,
   Crown,
@@ -30,6 +31,7 @@ interface PromptModalProps {
   onConfirmIntro: () => void;
   onBartChoice: (takeArrow: boolean) => void;
   onRestart: () => void;
+  onBackToMenu: () => void;
 }
 
 export const PromptModal: React.FC<PromptModalProps> = ({
@@ -43,6 +45,7 @@ export const PromptModal: React.FC<PromptModalProps> = ({
   onConfirmIntro,
   onBartChoice,
   onRestart,
+  onBackToMenu,
 }) => {
   /* =====================================================================
      1. FINAL DA PARTIDA — DESTAQUE DOS NOMES DOS VENCEDORES + RESUMO
@@ -155,13 +158,22 @@ export const PromptModal: React.FC<PromptModalProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            className="btn-western btn-western--primary btn-western--lg"
-            onClick={onRestart}
-          >
-            Jogar Novamente
-          </button>
+          <div className="modal-actions">
+            <button
+              type="button"
+              className="btn-western btn-western--primary btn-western--lg"
+              onClick={onRestart}
+            >
+              Jogar Novamente
+            </button>
+            <button
+              type="button"
+              className="btn-western btn-western--secondary btn-western--lg"
+              onClick={onBackToMenu}
+            >
+              <ArrowLeft size={17} /> Voltar ao Menu
+            </button>
+          </div>
         </div>
       </div>
     );

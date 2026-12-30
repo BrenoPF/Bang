@@ -393,6 +393,11 @@ export class RoomManager {
     }
   }
 
+  leaveRoom(socketId: string) {
+    this.handleDisconnect(socketId);
+    return { ok: true };
+  }
+
   handleDisconnect(socketId: string) {
     const link = this.socketToRoom.get(socketId);
     if (!link) return;

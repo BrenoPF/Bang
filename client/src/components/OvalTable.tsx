@@ -47,43 +47,43 @@ export function getOpponentCoords(
 ): { x: number; y: number } {
   const layouts: Record<number, Array<{ x: number; y: number }>> = {
     2: [
-      { x: 27, y: 16 },
-      { x: 73, y: 16 },
+      { x: 25, y: 15 },
+      { x: 75, y: 15 },
     ],
     3: [
-      { x: 12, y: 58 },
-      { x: 50, y: 14 },
-      { x: 88, y: 58 },
+      { x: 11, y: 58 },
+      { x: 50, y: 13 },
+      { x: 89, y: 58 },
     ],
     4: [
-      { x: 12, y: 63 },
-      { x: 31, y: 15 },
-      { x: 69, y: 15 },
-      { x: 88, y: 63 },
+      { x: 11, y: 64 },
+      { x: 29, y: 13 },
+      { x: 71, y: 13 },
+      { x: 89, y: 64 },
     ],
     5: [
-      { x: 11, y: 67 },
-      { x: 22, y: 17 },
-      { x: 50, y: 13 },
-      { x: 78, y: 17 },
-      { x: 89, y: 67 },
+      { x: 10, y: 68 },
+      { x: 20, y: 14 },
+      { x: 50, y: 11 },
+      { x: 80, y: 14 },
+      { x: 90, y: 68 },
     ],
     6: [
-      { x: 11, y: 72 },
-      { x: 14, y: 27 },
-      { x: 37, y: 13 },
-      { x: 63, y: 13 },
-      { x: 86, y: 27 },
-      { x: 89, y: 72 },
+      { x: 10, y: 74 },
+      { x: 10, y: 31 },
+      { x: 34, y: 11 },
+      { x: 66, y: 11 },
+      { x: 90, y: 31 },
+      { x: 90, y: 74 },
     ],
     7: [
-      { x: 11, y: 75 },
-      { x: 12, y: 34 },
-      { x: 30, y: 14 },
-      { x: 50, y: 12 },
-      { x: 70, y: 14 },
-      { x: 88, y: 34 },
-      { x: 89, y: 75 },
+      { x: 10, y: 78 },
+      { x: 9, y: 40 },
+      { x: 22, y: 11 },
+      { x: 50, y: 9 },
+      { x: 78, y: 11 },
+      { x: 91, y: 40 },
+      { x: 90, y: 78 },
     ],
   };
 
@@ -167,7 +167,11 @@ export const OvalTable: React.FC<OvalTableProps> = ({
         {guidanceText}
       </div>
 
-      <div className="arena-table-shell">
+      <div
+        className={`arena-table-shell ${
+          opponents.length >= 6 ? 'arena-table-shell--crowded' : ''
+        }`}
+      >
         {/* Feixe guia de luz no feltro apontando dos dados para o jogador da vez */}
         {turnTargetCoord && (
           <svg

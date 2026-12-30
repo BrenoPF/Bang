@@ -242,11 +242,30 @@ body,
 
 .arena-table-shell {
   position: relative;
-  width: min(1760px, 95vw);
-  height: min(690px, 66vh);
+  width: min(1860px, 98vw);
+  height: min(740px, 70vh);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* Mesas lotadas (7 a 8 jogadores): ajusta suavemente a largura para manter espaçamento limpo sem sobreposição */
+.arena-table-shell--crowded .seat-char-card {
+  width: 282px;
+  min-height: 128px;
+  padding: 7px 9px 9px 8px;
+  gap: 9px;
+}
+
+.arena-table-shell--crowded .seat-char-card__portrait {
+  width: 80px;
+  height: 98px;
+}
+
+.arena-table-shell--crowded .seat-ability-snippet {
+  font-size: 0.72rem;
+  line-height: 1.2;
+  padding: 3px 6px;
 }
 
 /* Componentes físicos apoiados diretamente sobre o feltro verde real */

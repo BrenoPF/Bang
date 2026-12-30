@@ -49,6 +49,10 @@ io.on('connection', (socket) => {
     ack?.(res);
   });
 
+  socket.on('leave_room', (_payload, ack) => {
+    ack?.(roomManager.leaveRoom(socket.id));
+  });
+
   socket.on('add_bot', (_payload, ack) => {
     ack?.(roomManager.addBot(socket.id));
   });

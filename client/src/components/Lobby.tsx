@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ArrowLeft,
   Bot,
   Check,
   Copy,
@@ -24,6 +25,7 @@ interface LobbyProps {
   onAddBot: () => void;
   onRemoveBot: () => void;
   onStartGame: () => void;
+  onLeaveRoom: () => void;
   onPlayOffline: () => void;
 }
 
@@ -37,6 +39,7 @@ export const Lobby: React.FC<LobbyProps> = ({
   onAddBot,
   onRemoveBot,
   onStartGame,
+  onLeaveRoom,
   onPlayOffline,
 }) => {
   const [playerName, setPlayerName] = useState('Pistoleiro');
@@ -198,6 +201,14 @@ export const Lobby: React.FC<LobbyProps> = ({
             ) : (
               <p className="waiting-host">Aguardando o anfitrião iniciar a partida...</p>
             )}
+
+            <button
+              type="button"
+              className="btn-western btn-western--secondary btn-sm"
+              onClick={onLeaveRoom}
+            >
+              <ArrowLeft size={15} /> Voltar ao Menu
+            </button>
           </div>
         )}
       </div>

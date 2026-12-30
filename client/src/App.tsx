@@ -418,9 +418,9 @@ export const App: React.FC = () => {
       activeShot.toId === localPlayer.id ||
       Boolean(
         activeShot.isGatling &&
-          activeShot.fromId !== localPlayer.id &&
-          localPlayer.isAlive &&
-          localPlayer.characterId !== 'paul'
+        activeShot.fromId !== localPlayer.id &&
+        localPlayer.isAlive &&
+        localPlayer.characterId !== 'paul'
       );
     return hitsMe ? activeShot.fromName : null;
   }, [activeShot, localPlayer.id, localPlayer.isAlive, localPlayer.characterId]);
@@ -604,6 +604,18 @@ export const App: React.FC = () => {
     ]);
   };
 
+  const handleBackToMenu = () => {
+    if (mode === 'online' || room) {
+      socketRef.current?.emit('leave_room', {});
+      setRoom(null);
+      setMyOnlineId(null);
+      setLobbyError(null);
+    }
+    setActiveShot(null);
+    setDrawerOpen(false);
+    setMode('lobby');
+  };
+
   if (mode === 'lobby') {
     return (
       <Lobby
@@ -616,6 +628,7 @@ export const App: React.FC = () => {
         onAddBot={handleAddBot}
         onRemoveBot={handleRemoveBot}
         onStartGame={handleStartOnlineGame}
+        onLeaveRoom={handleBackToMenu}
         onPlayOffline={() => {
           setMessages([
             {
@@ -670,8 +683,8 @@ export const App: React.FC = () => {
     isMyResolution &&
     Boolean(
       pending &&
-        (pending.kind === 'alvo1' || pending.kind === 'alvo2') &&
-        pending.canSlabDouble
+      (pending.kind === 'alvo1' || pending.kind === 'alvo2') &&
+      pending.canSlabDouble
     );
 
   return (
@@ -735,11 +748,11 @@ export const App: React.FC = () => {
         <button
           type="button"
           className="hud-pill-btn"
-          onClick={() => setMode('lobby')}
+          onClick={handleBackToMenu}
           title="Voltar ao Menu"
         >
           <ArrowLeft size={15} />
-          <span>Menu</span>
+          <span>Voltar ao Menu</span>
         </button>
 
         <button
@@ -863,11 +876,12 @@ export const App: React.FC = () => {
         onBartChoice={(takeArrow) => sendResolution({ bartTakeArrow: takeArrow })}
         onRestart={() => {
           if (mode === 'online') {
-            setMode('lobby');
+            handleBackToMenu();
           } else {
             restartOfflineGame(playerCount);
           }
         }}
+        onBackToMenu={handleBackToMenu}
       />
     </div>
   );
